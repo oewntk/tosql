@@ -123,7 +123,7 @@ object Synsets {
                 } // sequence of ((relation, relationNID), synset2Id_1) ((relation, relationNID, synset2Id_2) ...
                 .sortedWith(
                     Comparator
-                        .comparingInt { data: Synsets.RelationData -> data.relationNid }
+                        .comparingInt { data: RelationData -> data.relationNid }
                         .thenComparing { data -> data.targetSynsetId }
                 )
         }
