@@ -5,7 +5,6 @@
 package org.oewntk.sql.out
 
 import org.oewntk.model.*
-import org.oewntk.model.InverseRelationFactory.INVERSE_SENSE_RELATIONS_SET
 import org.oewntk.model.NIDs.lookup
 import org.oewntk.model.NIDs.lookupLC
 import org.oewntk.model.NIDs.lookupNullable
@@ -78,7 +77,8 @@ object Senses {
         if (!Printers.WITH_COMMENT) {
             printInsert(ps, Names.SENSES.TABLE, columns, senses, resolver, toSqlRow)
         } else {
-            val toSqlRowWithComment = { sense: Sense -> toSqlRow.invoke(sense) to "${sense.senseKey} ${sense.synsetId} '${sense.lemma}'" }
+            val toSqlRowWithComment =
+                { sense: Sense -> toSqlRow.invoke(sense) to "${sense.senseKey} ${sense.synsetId} '${sense.lemma}'" }
             printInsertWithComment(ps, Names.SENSES.TABLE, columns, senses, resolver, toSqlRowWithComment)
         }
         return sensekeyToNID
@@ -131,8 +131,17 @@ object Senses {
         if (!Printers.WITH_COMMENT) {
             printInsert(ps, Names.SENSES.TABLE, columns, senses, Sense::uniqueId, idToNID, toSqlRow)
         } else {
-            val toSqlRowWithComment = { sense: Sense -> toSqlRow.invoke(sense) to "${sense.senseKey} ${sense.synsetId} '${sense.lemma}'" }
-            printInsertWithComment(ps, Names.SENSES.TABLE, columns, senses, Sense::uniqueId, idToNID, toSqlRowWithComment)
+            val toSqlRowWithComment =
+                { sense: Sense -> toSqlRow.invoke(sense) to "${sense.senseKey} ${sense.synsetId} '${sense.lemma}'" }
+            printInsertWithComment(
+                ps,
+                Names.SENSES.TABLE,
+                columns,
+                senses,
+                Sense::uniqueId,
+                idToNID,
+                toSqlRowWithComment
+            )
         }
         return idToNID
     }
@@ -154,7 +163,6 @@ object Senses {
      * @param synsetIdToNIDMap synset id id-to-nid map
      * @param lexIdToNIDMap    lex id-to-nid map
      * @param wordIdToNIDMap   word id-to-nid map
-     * @param skipInverses     ship inverse relations flag
      */
     fun generateSenseRelations(
         ps: PrintStream,
@@ -164,7 +172,6 @@ object Senses {
         synsetIdToNIDMap: Map<SynsetId, Int>,
         lexIdToNIDMap: Map<LexId, Int>,
         wordIdToNIDMap: Map<Lemma, Int>,
-        skipInverses: Boolean = false
     ) {
         // sequence of senses
         val senseSeq = senses
@@ -186,7 +193,6 @@ object Senses {
         val toTargetData = { sense: Sense ->
             sense.relations!!.keys
                 .asSequence()
-                .filter { relation -> !skipInverses || !INVERSE_SENSE_RELATIONS_SET.contains(relation) }
                 .onEach { require(BuiltIn.OEWN_RELATION_TYPES.containsKey(it.id)) { it } } // relation type
                 .flatMap {
                     val relation: Relation = it
@@ -217,7 +223,10 @@ object Senses {
             toTargetData(sense) // sequence of ((relation, relationNID), sense2_1) ((relation, relationNID), sense2_2) ...
                 .map { data ->
                     val lu2NID = if (data.targetLexId != null) lookup(lexIdToNIDMap, data.targetLexId) else "NULL"
-                    val word2NID = if (data.targetLexId != null) lookupLC(wordIdToNIDMap, data.targetLexId.lemma.lCLemma) else "NULL"
+                    val word2NID = if (data.targetLexId != null) lookupLC(
+                        wordIdToNIDMap,
+                        data.targetLexId.lemma.lCLemma
+                    ) else "NULL"
                     val synset2NID = lookup(synsetIdToNIDMap, data.targetSynsetId)
                     val relationNID: Int = BuiltIn.OEWN_RELATION_TYPES[data.relation.id]!! // relation
                     "$synset1NID,$lu1NID,$word1NID,$synset2NID,$lu2NID,$word2NID,$relationNID"
@@ -233,11 +242,12 @@ object Senses {
 
                 val synsetId1 = sense.synsetId
                 val word1 = sense.lemma
-                val comments = toTargetData(sense) // sequence of ((relation, relationNID), sense2_1) ((relation, relationNID), sense2_2) ...
-                    .map {
-                        val word2 = it.targetLexId?.lemma
-                        "$synsetId1 '$word1' -${it.relation}-> ${it.targetSynsetId}${if (word2 != null) " '$word2'" else ""}"
-                    }
+                val comments =
+                    toTargetData(sense) // sequence of ((relation, relationNID), sense2_1) ((relation, relationNID), sense2_2) ...
+                        .map {
+                            val word2 = it.targetLexId?.lemma
+                            "$synsetId1 '$word1' -${it.relation}-> ${it.targetSynsetId}${if (word2 != null) " '$word2'" else ""}"
+                        }
                 rows
                     .asSequence()
                     .zip(comments)
