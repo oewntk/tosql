@@ -8,13 +8,7 @@ dbtag=2024
 
 # C O L O R S
 
-export R='\u001b[31m'
-export G='\u001b[32m'
-export B='\u001b[34m'
-export Y='\u001b[33m'
-export M='\u001b[35m'
-export C='\u001b[36m'
-export Z='\u001b[0m'
+source define_colors.sh
 
 # C R E D E N T I A L S
 
@@ -22,7 +16,7 @@ source define_user.sh
  
 # D I R S
 
-thisdir=$(dirname $(readlink -m $0))
+thisdir=$(dirname "$(readlink -m "$0")")
 parentdir=$(readlink -m "${thisdir}/..")
 outdir=${parentdir}/html
 mkdir -p "${parentdir}"

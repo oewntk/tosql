@@ -2,18 +2,12 @@
 
 set -e
 
-thisdir="`dirname $(readlink -m $0)`/"
-thisdir="$(readlink -m ${thisdir})"
+thisdir="$(dirname "$(readlink -m "$0")")/"
+thisdir="$(readlink -m "${thisdir}")"
 
-export R='\u001b[31m'
-export G='\u001b[32m'
-export B='\u001b[34m'
-export Y='\u001b[33m'
-export M='\u001b[35m'
-export C='\u001b[36m'
-export Z='\u001b[0m'
+source define_colors.sh
 
-pushd ${thisdir} > /dev/null
+pushd "${thisdir}" > /dev/null
 echo -e "${Y}queries${Z}"
 ./make-queries.sh
 echo -e "${Y}queries (one)${Z}"

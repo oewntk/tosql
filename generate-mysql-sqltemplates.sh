@@ -6,13 +6,7 @@
 
 set -e
 
-R='\u001b[31m'
-G='\u001b[32m'
-B='\u001b[34m'
-Y='\u001b[33m'
-M='\u001b[35m'
-C='\u001b[36m'
-Z='\u001b[0m'
+source define_colors.sh
 
 modules="wn"
 
@@ -22,8 +16,8 @@ for m in ${modules}; do
 
   for op in create index anchor cleanup reference; do
     echo -e "${C}${op}${Z}"
-    for f in ${templates_home}/mysql/${op}/*.sql; do
-      b="`basename ${f}`"
+    for f in "${templates_home}"/mysql/"${op}"/*.sql; do
+      b=$(basename "${f}")
       if [ -e "${f}" ]; then
         echo -e "${M}${b}${Z}"
       fi

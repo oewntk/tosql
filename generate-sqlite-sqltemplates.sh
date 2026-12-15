@@ -6,13 +6,7 @@
 
 set -e
 
-R='\u001b[31m'
-G='\u001b[32m'
-B='\u001b[34m'
-Y='\u001b[33m'
-M='\u001b[35m'
-C='\u001b[36m'
-Z='\u001b[0m'
+source define_colors.sh
 
 modules="wn"
 
@@ -24,8 +18,8 @@ for m in ${modules}; do
     if [ ! -e "${templates_home}/mysql/${op}" ];then
       continue
     fi
-    for f in ${templates_home}/mysql/${op}/*-${op}.sql; do
-      b="`basename ${f}`"
+    for f in "${templates_home}"/mysql/"${op}"/*-"${op}".sql; do
+      b=$(basename "${f}")
       d2="${templates_home}/sqlite/${op}"
       mkdir -p "${d2}"
       f2="${d2}/${b}"

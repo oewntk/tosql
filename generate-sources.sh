@@ -6,13 +6,7 @@
 
 set -e
 
-export R='\u001b[31m'
-export G='\u001b[32m'
-export B='\u001b[34m'
-export Y='\u001b[33m'
-export M='\u001b[35m'
-export C='\u001b[36m'
-export Z='\u001b[0m'
+source define_colors.sh
 
 outdir="$1"
 [ "$#" -eq 0 ] || shift
@@ -26,7 +20,7 @@ if [ ! -e "${jar}" ]; then
     echo "Non existing uber jar" >&2
     exit 1
     fi
-  ln -s "target/${jar}"
+  ln -s "target/${jar}" .
   fi
 if [ ! -e "${jar}" ]; then
   echo "Non existing uber jar" >&2

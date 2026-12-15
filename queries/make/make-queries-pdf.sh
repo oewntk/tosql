@@ -4,7 +4,7 @@ set -e
 
 # D I R S
 
-thisdir=$(dirname $(readlink -m $0))
+thisdir=$(dirname "$(readlink -m "$0")")
 parentdir=$(readlink -m "${thisdir}/..")
 
 # in
@@ -19,26 +19,20 @@ mkdir -p ${docdir}
 
 # C O L O R S
 
-export R='\u001b[31m'
-export G='\u001b[32m'
-export B='\u001b[34m'
-export Y='\u001b[33m'
-export M='\u001b[35m'
-export C='\u001b[36m'
-export Z='\u001b[0m'
+source define_colors.sh
 
 # M A I N
 
 # make pdfs from html
 
-for f in ${htmldir}/*.html; do
+for f in "${htmldir}"/*.html; do
   #echo ${f}
-  b=$(basename ${f%.*})
+  b=$(basename "${f%.*}")
   echo -e "${M}${b}.pdf${Z}"
-  wkhtmltopdf --enable-local-file-access --page-size A4 --orientation Landscape ${f} ${pdfdir}/${b}.pdf
+  wkhtmltopdf --enable-local-file-access --page-size A4 --orientation Landscape "${f}" "${pdfdir}/${b}.pdf"
 done
 
-pushd ${pdfdir} > /dev/null
+pushd "${pdfdir}" > /dev/null || exit
 
 # rotate pdfs from html
 
@@ -51,7 +45,7 @@ allpdfs="${wnfiles}"
 allpdfs2=
 for f in ${allpdfs}; do
   echo "rotate ${f}"
-  b=$(basename ${f%.*})
+  b=$(basename "${f%.*}")
   #pdf90 --suffix 'rotated' --batch ${f} > /dev/null 2> /dev/null
   pdftk ${f} rotate 1-endwest output ${b}-rotated.pdf # > /dev/null 2> /dev/null
   allpdfs2="${allpdfs2} ${b}-rotated.pdf"
@@ -65,10 +59,10 @@ echo "pdfs2=${allpdfs2}"
 p1=${thisdir}/oewn-front-queries.pdf
 param="--pdftitle 'OEWN Queries' --pdfauthor 'Bernard Bou' --paper A4 --twoside --no-landscape --rotateoversize 'false'"
 outfile="${docdir}/oewn-queries.pdf"
-pdfjam ${params} --outfile ${outfile} ${p1} ${allpdfs2}
+pdfjam ${params} --outfile "${outfile}" "${p1}" "${allpdfs2}"
 
 echo -e "${G}${outfile}${Z}" 
 
-rm ${allpdfs2}
+rm "${allpdfs2}"
 
 popd >/dev/null
