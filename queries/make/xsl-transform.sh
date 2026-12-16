@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -Eeo pipefail
 
 in=$1
 out=$2

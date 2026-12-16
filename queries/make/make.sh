@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -Eeo pipefail
 
 thisdir="$(dirname "$(readlink -m "$0")")/"
 thisdir="$(readlink -m "${thisdir}")"

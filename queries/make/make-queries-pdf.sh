@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -Eeo pipefail
 
 # D I R S
 

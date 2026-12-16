@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -Eeo pipefail
 
 echo "<?xml version=\"1.0\"?><mysql>$(
 sed '

@@ -2,7 +2,7 @@
 
 #MYSQL TO HTML
 
-set -e
+set -Eeo pipefail
 
 out=-
 in=-
