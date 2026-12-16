@@ -1,4 +1,4 @@
-ALTER TABLE ${lexrelations.table} ADD CONSTRAINT `pk_@{lexrelations.table}` PRIMARY KEY                                      (${lexrelations.synset1id},${lexrelations.lu1id},${lexrelations.lu2id},${lexrelations.synset2id},${lexrelations.relationid});
+ALTER TABLE ${lexrelations.table} ADD UNIQUE KEY `uk_@{lexrelations.table}`                                                  (${lexrelations.synset1id},${lexrelations.lu1id},${lexrelations.lu2id},${lexrelations.synset2id},${lexrelations.relationid});
 ALTER TABLE ${lexrelations.table} ADD KEY        `k_@{lexrelations.table}_@{lexrelations.relationid}`                        (${lexrelations.relationid});
 ALTER TABLE ${lexrelations.table} ADD KEY        `k_@{lexrelations.table}_@{lexrelations.synset1id}`                         (${lexrelations.synset1id});
 ALTER TABLE ${lexrelations.table} ADD KEY        `k_@{lexrelations.table}_@{lexrelations.lu1id}`                             (${lexrelations.lu1id});
